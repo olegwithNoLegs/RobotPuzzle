@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "RobotPuzzle": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
