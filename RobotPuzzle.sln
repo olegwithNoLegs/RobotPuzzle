@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36414.22 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RobotPuzzle", "RobotPuzzle\RobotPuzzle.csproj", "{51DCD87B-16FC-4D4F-B368-1920F61D91A5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RobotPuzzle.Tests", "RobotPuzzle.Tests\RobotPuzzle.Tests.csproj", "{71C5D2C0-2716-4D37-B063-1F868F0EB2F1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{51DCD87B-16FC-4D4F-B368-1920F61D91A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{51DCD87B-16FC-4D4F-B368-1920F61D91A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{51DCD87B-16FC-4D4F-B368-1920F61D91A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71C5D2C0-2716-4D37-B063-1F868F0EB2F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71C5D2C0-2716-4D37-B063-1F868F0EB2F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71C5D2C0-2716-4D37-B063-1F868F0EB2F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71C5D2C0-2716-4D37-B063-1F868F0EB2F1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

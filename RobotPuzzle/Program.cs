@@ -1,12 +1,12 @@
 ﻿/*
  The algorithm I implemented for the simulation of a robot moving on a 5x5 grid based on user commands.
 INPUT: 3(y),4(x)
-PLACE IF NORTHWEST: 3,2
-PLACE IF SOUTHWEST: 1,2
+PLACE IF STARTING POINT IS NORTHWEST: 3,2
+PLACE IF STARTING POINT IS SOUTHWEST: 1,2
 
 INPUT: 5(y),5(x)
-PLACE IF NORTHWEST: 4,4
-PLACE IF SOUTHWEST: 0,4
+PLACE IF STARTING POINT IS NORTHWEST: 4,4
+PLACE IF STARTING POINT IS SOUTHWEST: 0,4
 
 g = y_count
 y_count = 5
@@ -31,13 +31,12 @@ using System;
 
 class Program
 {
-    static int[,] grid = new int[5, 5];
-    static bool isPlaced = false;
-    static int currentX = 0;
-    static int currentY = 0;
-
     static void Main()
     {
+        var robot = new RobotSimulator(5, 5);
+        Console.WriteLine("=============Robot Puzzle================");
+        Console.WriteLine("Legends For report display:");
+        Console.WriteLine("North = 1, West = 2, East = 3, South = 4");
         while (true)
         {
             try
@@ -50,7 +49,71 @@ class Program
 
                 if (command != null && command == command.ToUpper())
                 {
-                    HandleCommand(command);
+                    string[] parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    string mainCommand = parts[0];
+
+                    switch (mainCommand)
+                    {
+                        case "PLACE":
+                            if (command.StartsWith("PLACE") && command[5] == ' ' && parts.Length > 1)
+                            {
+                                string[] args = parts[1].Split(',');
+                                if (args.Length == 3 &&
+                                    int.TryParse(args[0], out int row) &&
+                                    int.TryParse(args[1], out int column))
+                                {
+                                    robot.Place(row, column, args[2]);
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Invalid PLACE command format.");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine("PLACE command must have exactly one space after PLACE and no extra spaces.");
+                            }
+                            break;
+
+                        case "MOVE":
+                            robot.Move();
+                            break;
+
+                        case "LEFT":
+                            robot.Left();
+                            break;
+
+                        case "RIGHT":
+                            robot.Right();
+                            break;
+
+                        case "REPORT":
+                            try
+                            {
+                                var state = robot.Report();
+                                Console.WriteLine($"CURRENT POSITION: {state.x},{state.y},{state.direction}");
+                                int[,] grid = robot.GetGrid();
+                                int gridHeight = grid.GetLength(0);
+                                int gridWidth = grid.GetLength(1);
+                                for (int y = 0; y < gridHeight; y++)
+                                {
+                                    for (int x = 0; x < gridWidth; x++)
+                                    {
+                                        Console.Write(grid[y, x] + " ");
+                                    }
+                                    Console.WriteLine();
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine(ex.Message);
+                            }
+                            break;
+
+                        default:
+                            Console.WriteLine("Invalid command or robot not placed.");
+                            break;
+                    }
                 }
                 else
                 {
@@ -61,189 +124,6 @@ class Program
             {
                 Console.WriteLine($"An error occurred: {ex.Message}");
             }
-        }
-    }
-
-    static void HandleCommand(string command)
-    {
-        string[] parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        string mainCommand = parts[0];
-        int gridHeight = grid.GetLength(0);
-
-        switch (mainCommand)
-        {
-            case "PLACE":
-                HandlePlaceRobot(parts, command, gridHeight);
-                break;
-            case "MOVE":
-                HandleMove(gridHeight);
-                break;
-            case "LEFT":
-                HandleLeft();
-                break;
-            case "RIGHT":
-                HandleRight();
-                break;
-            case "REPORT":
-                HandleReport(gridHeight);
-                break;
-            default:
-                Console.WriteLine("Invalid command or robot not placed.");
-                break;
-        }
-    }
-
-    static void HandlePlaceRobot(string[] parts, string command, int gridHeight)
-    {
-        if (command.StartsWith("PLACE") && command[5] == ' ' && parts.Length > 1)
-        {
-            string[] args = parts[1].Split(',');
-            if (args.Length == 3)
-            {
-                if (int.TryParse(args[0], out int row) && int.TryParse(args[1], out int column))
-                {
-                    int gridX = row - 1;
-                    int gridY = gridHeight - column;
-                    string direction = args[2];
-                    int value = DirectionToValue(direction);
-                    grid[gridY, gridX] = value;
-                    currentX = gridX;
-                    currentY = gridY;
-                    isPlaced = true;
-                }
-                else
-                {
-                    Console.WriteLine("Invalid coordinates in PLACE command.");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Invalid PLACE command format.");
-            }
-        }
-        else
-        {
-            Console.WriteLine("PLACE command must have exactly one space after PLACE and no extra spaces.");
-        }
-    }
-
-    static int DirectionToValue(string direction)
-    {
-        return direction switch
-        {
-            "NORTH" => 1,
-            "WEST" => 2,
-            "EAST" => 3,
-            "SOUTH" => 4,
-            _ => throw new ArgumentException("Invalid direction. Must be NORTH, WEST, EAST, or SOUTH.")
-        };
-    }
-
-    static void HandleMove(int gridHeight)
-    {
-        if (isPlaced)
-        {
-            var currentDirection = grid[currentY, currentX];
-            if (currentDirection != 0)
-            {
-                int newX = currentX;
-                int newY = currentY;
-                switch (currentDirection)
-                {
-                    case 1: newY -= 1; break;
-                    case 2: newX -= 1; break;
-                    case 3: newX += 1; break;
-                    case 4: newY += 1; break;
-                }
-                if (newX >= 0 && newX < 5 && newY >= 0 && newY < 5)
-                {
-                    grid[newY, newX] = currentDirection;
-                    grid[currentY, currentX] = 0;
-                    currentX = newX;
-                    currentY = newY;
-                }
-                else
-                {
-                    Console.WriteLine("Robot cannot move out of bounds.");
-                }
-            }
-        }
-        else
-        {
-            Console.WriteLine("Invalid command or robot not placed.");
-        }
-    }
-
-    static void HandleLeft()
-    {
-        if (isPlaced)
-        {
-            var currentDirection = grid[currentY, currentX];
-            if (currentDirection != 0)
-            {
-                int newDirection = currentDirection switch
-                {
-                    1 => 2, // NORTH to WEST
-                    2 => 4, // WEST to SOUTH
-                    3 => 1, // EAST to NORTH
-                    4 => 3, // SOUTH to EAST
-                    _ => currentDirection
-                };
-                grid[currentY, currentX] = newDirection;
-            }
-        }
-        else
-        {
-            Console.WriteLine("Invalid command or robot not placed.");
-        }
-    }
-
-    static void HandleRight()
-    {
-        if (isPlaced)
-        {
-            var currentDirection = grid[currentY, currentX];
-            if (currentDirection != 0)
-            {
-                int newDirection = currentDirection switch
-                {
-                    1 => 3, // NORTH to EAST
-                    2 => 1, // WEST to NORTH
-                    3 => 4, // EAST to SOUTH
-                    4 => 2, // SOUTH to WEST
-                    _ => currentDirection
-                };
-                grid[currentY, currentX] = newDirection;
-            }
-        }
-        else
-        {
-            Console.WriteLine("Invalid command or robot not placed.");
-        }
-    }
-
-    static void HandleReport(int gridHeight)
-    {
-        if (isPlaced)
-        {
-            var currentDirection = grid[currentY, currentX];
-            string directionStr = currentDirection == 1 ? "NORTH" :
-                                  currentDirection == 2 ? "WEST" :
-                                  currentDirection == 3 ? "EAST" :
-                                  currentDirection == 4 ? "SOUTH" : "UNKNOWN";
-            for (int x = 0; x < 5; x++)
-            {
-                for (int y = 0; y < 5; y++)
-                {
-                    Console.Write(grid[x, y] + " ");
-                }
-                Console.WriteLine();
-            }
-            Console.WriteLine($"CURRENT POSITION: {currentX + 1},{gridHeight - currentY},{directionStr}");
-        }
-        else
-        {
-            Console.WriteLine("Invalid command or robot not placed.");
         }
     }
 }
